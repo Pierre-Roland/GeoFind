@@ -174,17 +174,17 @@ export class MapComponent implements AfterViewInit {
 
     this.http.post<description>(`${this.apiUrl}/userPage/save`, body).subscribe({   
       next: (config) => {
-        console.log('Enregistré avec succès:', config);
+        alert("✅ Pays ajouté dans vos favoris !");
       },
       error: (err) => {
         console.error('Erreur API:', err);
 
         if (err.status === 409) {
-          alert("Ce pays est déjà dans vos favoris !");
+          alert("❌ Ce pays est déjà dans vos favoris !");
         } else if (err.status === 500) {
-          alert("Erreur interne du serveur. Réessayez plus tard.");
+          alert("❌ Erreur interne du serveur. Réessayez plus tard.");
         } else {
-          alert(`Erreur inattendue (${err.status})`);
+          alert(`❌ Erreur inattendue (${err.status})`);
         }
       }
     });

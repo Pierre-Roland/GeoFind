@@ -75,6 +75,16 @@ export class UserPageComponent implements OnInit {
         });
     }
 
+    animateDelete(event: Event, country: string) {
+        const element = event.target as HTMLElement;
+
+        element.classList.add('deleting');
+
+        setTimeout(() => {
+            this.deleteCountry(country);
+        }, 500);
+    }
+
     deleteCountry(country: String) {
         const body = {
             username: this.getUsername, 
@@ -87,8 +97,8 @@ export class UserPageComponent implements OnInit {
             .subscribe({
             next: (config) => {
                 console.log('Enregistré avec succès:', config);
-                this.favorites = [];
-                this.displayFavorite();
+                this.favorites = this.favorites.filter(fav => fav.country !== body.country);
+                //this.displayFavorite();
             },
             error: (err) => {
                 console.error('Erreur API:', err);
