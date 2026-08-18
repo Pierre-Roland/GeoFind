@@ -99,6 +99,10 @@ export class MapComponent implements AfterViewInit {
     });
   }
 
+  get getCountryList() {
+    return this.countryList;
+  }
+
   get getDescription() {
     return this.description;
   }
@@ -173,7 +177,7 @@ export class MapComponent implements AfterViewInit {
     };
 
     this.http.post<description>(`${this.apiUrl}/userPage/save`, body).subscribe({   
-      next: (config) => {
+      next: () => {
         alert("✅ Pays ajouté dans vos favoris !");
       },
       error: (err) => {
@@ -191,20 +195,22 @@ export class MapComponent implements AfterViewInit {
   };
 
   onInputChange(event: Event) {
-    this.value = (event.target as HTMLInputElement).value.toLowerCase();
+    const value = (event.target as HTMLInputElement).value;
+    this.value = value.charAt(0).toUpperCase() + value.slice(1);
+    const search = this.value.toLowerCase();
 
-    if (this.value.trim() === '') {
+    if (search.trim() === '') {
       this.filteredCountries = [];
       return;
     }
 
     this.filteredCountries = this.countryList.filter(country =>
-      country.toLowerCase().startsWith(this.value)
+      country.toLowerCase().startsWith(search)
     );
 
     if (this.filteredCountries.length == 0) {
       this.filteredCountries = this.countryList.filter(country =>
-        country.toLowerCase().includes(this.value)
+        country.toLowerCase().includes(search)
       );
     }
   }
