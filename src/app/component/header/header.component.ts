@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { UserService } from '../../services/UserService';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/AuthService ';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'header-geo',
@@ -13,11 +13,11 @@ import { AuthService } from '../../services/AuthService ';
 })
 
 export class HeaderComponent {
-  constructor(private auth: AuthService, public userService: UserService, public router: Router) {}
+  constructor(private auth: AuthService, public router: Router, public cookieService: CookieService) {}
 
   logout() {
+    this.cookieService.delete('username');
     this.auth.logout();
-    this.userService.setUsername(null);
     this.router.navigate(['/home']);
   }
 }

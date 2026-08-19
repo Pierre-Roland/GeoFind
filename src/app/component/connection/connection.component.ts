@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/AuthService ';
 import { environment } from '../../../env/environnement';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
 selector: 'app-login-form',
@@ -21,7 +22,7 @@ export class LoginFormComponent {
     showPassword = false;
     private apiUrl = environment.apiUrl;
 
-    constructor(private auth: AuthService, private fb: FormBuilder, private http: HttpClient, private router: Router) {
+    constructor(private auth: AuthService, private fb: FormBuilder, private http: HttpClient, private router: Router, private cookieService: CookieService) {
     this.form = this.fb.group({
     username: ['', [Validators.required, Validators.minLength(3)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
@@ -51,7 +52,8 @@ export class LoginFormComponent {
             next: (result: boolean) => {
             if (result) {
                 this.auth.login();
-                this.router.navigate(['/home', username]);
+                this.cookieService.set('username', this.username.value);
+                this.router.navigate(['/home']);
             } else {
                 alert('Identifiants invalides !');
             }

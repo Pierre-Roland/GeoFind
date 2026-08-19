@@ -3,6 +3,7 @@ import { MapComponent } from '../map/map.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { UserService } from '../../services/UserService';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'app-home',
@@ -13,14 +14,9 @@ import { UserService } from '../../services/UserService';
 })
 
 export class HomeComponent {
-  constructor(private userService: UserService, private route: ActivatedRoute) {}
+  constructor(private userService: UserService, private route: ActivatedRoute, private cookieService: CookieService) {}
 
   ngOnInit() {
-    let username = this.route.snapshot.paramMap.get('username');
-    if (username != null) {
-      this.userService.setUsername(username);
-    }
-
     let country = this.route.snapshot.paramMap.get('country');
     if (country != null) {
       this.userService.setCountry(country);

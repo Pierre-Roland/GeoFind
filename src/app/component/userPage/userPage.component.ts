@@ -4,6 +4,7 @@ import { UserService } from '../../services/UserService';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../env/environnement';
+import { CookieService } from 'ngx-cookie-service';
 
 export interface Description {
   country: string;
@@ -23,16 +24,17 @@ export class UserPageComponent implements OnInit {
 
     private apiUrl = environment.apiUrl;
 
-    private username!: string;
-
     private http = inject(HttpClient);
 
     favorites: Description[] = [];
 
-    constructor(public userService: UserService, public router: Router) {}
+    constructor(public userService: UserService, public router: Router, public cookieService: CookieService) {}
 
     get getUsername() {
-        return this.username;
+        if (this.cookieService.check('username')) {
+        return this.cookieService.get('username');
+        }
+        return null;
     }
 
     ngOnInit(): void {
@@ -40,38 +42,34 @@ export class UserPageComponent implements OnInit {
     }
 
     displayFavorite() {
-        this.userService.username$.subscribe(usernameValue => {
-            if (!usernameValue) {
-            console.error('Utilisateur non connecté');
-            return;
-            }
+        if (!this.getUsername) {
+        console.error('Utilisateur non connecté');
+        return;
+        }
+        console.log('Username récupéré:', this.getUsername);
 
-            this.username = usernameValue;
-            console.log('Username récupéré:', this.username);
-
-            this.http.get<string[]>(`${this.apiUrl}/userPage/${this.username}`).subscribe({
-            next: (data) => {
-                data.forEach((country) => {
-                    this.http.get<Description>(`${this.apiUrl}/description/${country}`).subscribe({
-                        next: (config) => {
-                            this.favorites.push({
-                                country: country,
-                                description: config.description,
-                                image: config.image
-                            });
-                        },
-                        error: (err) => {
-                            console.error('Erreur API:', err);
-                            alert('Erreur : aucune description correspondante pour ce pays.');
-                        }
-                    });
+        this.http.get<string[]>(`${this.apiUrl}/userPage/${this.getUsername}`).subscribe({
+        next: (data) => {
+            data.forEach((country) => {
+                this.http.get<Description>(`${this.apiUrl}/description/${country}`).subscribe({
+                    next: (config) => {
+                        this.favorites.push({
+                            country: country,
+                            description: config.description,
+                            image: config.image
+                        });
+                    },
+                    error: (err) => {
+                        console.error('Erreur API:', err);
+                        alert('Erreur : aucune description correspondante pour ce pays.');
+                    }
                 });
-            },
-            error: (err) => {
-                console.error('Erreur API:', err);
-                alert(`Erreur inattendue (${err.status})`);
-            }
             });
+        },
+        error: (err) => {
+            console.error('Erreur API:', err);
+            alert(`Erreur inattendue (${err.status})`);
+        }
         });
     }
 
@@ -98,7 +96,6 @@ export class UserPageComponent implements OnInit {
             next: (config) => {
                 console.log('Enregistré avec succès:', config);
                 this.favorites = this.favorites.filter(fav => fav.country !== body.country);
-                //this.displayFavorite();
             },
             error: (err) => {
                 console.error('Erreur API:', err);

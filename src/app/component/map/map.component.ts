@@ -6,6 +6,7 @@ import { UserService } from '../../services/UserService';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../env/environnement';
 import { CommonModule } from '@angular/common';
+import { CookieService } from 'ngx-cookie-service';
 
 interface Coordonne {
   zoom: number;
@@ -45,8 +46,6 @@ export class MapComponent implements AfterViewInit {
 
   countryParam!: string;
 
-  private username!: string;
-
   countryList: string[] = [];
 
   filteredCountries: string[] = [];
@@ -63,19 +62,12 @@ export class MapComponent implements AfterViewInit {
 
   protected readonly title = signal('geo-find');
 
-  constructor(public userService: UserService) {
+  constructor(public userService: UserService, private cookieService: CookieService) {
     effect(() => {
       const c = this.coords();
       if (c && this.map) {
         this.updateMap(c);
       }
-      this.userService.username$.subscribe(usernameValue => {
-        if (!usernameValue) {
-          console.error('Utilisateur non connecté');
-          return;
-        }
-        this.username = usernameValue;
-      })
       
       this.userService.country$.subscribe(countryValue => {
         if (!countryValue) {
@@ -112,7 +104,10 @@ export class MapComponent implements AfterViewInit {
   }
 
   get getUsername() {
-    return this.username;
+    if (this.cookieService.check('username')) {
+      return this.cookieService.get('username');
+    }
+    return null;
   }
 
   closePopup() {

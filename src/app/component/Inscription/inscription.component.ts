@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../env/environnement';
 import { AuthService } from '../../services/AuthService ';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'app-signup-form',
@@ -21,7 +22,7 @@ export class SignupComponent {
   @Output() register = new EventEmitter<{ username: string; email: string; password: string }>();
   form: FormGroup;
 
-  constructor(private auth: AuthService, private fb: FormBuilder, private http: HttpClient, private router: Router) {
+  constructor(private auth: AuthService, private fb: FormBuilder, private http: HttpClient, private router: Router, private cookieService: CookieService) {
     this.form = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
@@ -47,7 +48,9 @@ export class SignupComponent {
     .subscribe({
     next: () => {
         this.auth.login();
-        this.router.navigate(['/home', this.username.value]);
+        this.cookieService.set('username', this.username.value);
+        this.router.navigate(['/home']);
+        
     },
     error: err => {
         console.error(err);
