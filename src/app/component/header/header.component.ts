@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/AuthService ';
 import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'header-geo',
-  imports: [AsyncPipe, RouterModule],
+  imports: [RouterModule],
   templateUrl: 'header.component.html',
   styleUrls: ['./header.component.scss']
 })
