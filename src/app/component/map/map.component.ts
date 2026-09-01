@@ -149,6 +149,7 @@ export class MapComponent implements AfterViewInit {
             this.isDescriptionVisible = true;
             this.image = config.image;
             this.description = config.description;
+            this.userService.setCountry(country + "");
           },
           error: (err) => {
             console.error('Erreur API:', err);
@@ -199,9 +200,13 @@ export class MapComponent implements AfterViewInit {
       return;
     }
 
-    this.filteredCountries = this.countryList.filter(country =>
-      country.toLowerCase().startsWith(search)
-    );
+    this.filteredCountries = [
+      ...new Set(
+        this.countryList.filter(country =>
+          country.toLowerCase().startsWith(search)
+        )
+      )
+    ];
 
     if (this.filteredCountries.length == 0) {
       this.filteredCountries = this.countryList.filter(country =>

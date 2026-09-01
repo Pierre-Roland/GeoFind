@@ -65,10 +65,6 @@ export class LoginFormComponent {
         });
     }
 
-    onForgotPassword() {
-        this.router.navigate(['/forgot-password']);
-    }
-
     onSignup() {
         this.router.navigate(['/inscription']);
     }
